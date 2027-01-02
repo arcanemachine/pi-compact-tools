@@ -15,62 +15,39 @@ It only changes what is drawn. The tools run as before, and the model sees no di
 
 > Like this extension? See [my other Pi extensions](https://github.com/arcanemachine/pi-projects).
 
-## Requirements
+## Features
 
-- Pi 1.10.0 or later
-- Node.js 22.19.0 or later for package development
+- **Shortens long calls:** Cuts collapsed `bash`, `write`, and `codemode` calls to their first 3 lines with a count of hidden lines.
+- **Leaves other tools alone:** Tools like `edit` keep full diffs, and tool output is not changed.
+- **Expands on demand:** `Ctrl+O`, or whichever key you have set for expanding tools, shows the full calls.
 
 ## Installation
-
-From GitHub:
-
-```bash
-pi install git:github.com/arcanemachine/pi-compact-tools
-```
-
-From npm after publication:
 
 ```bash
 pi install npm:@arcanemachine/pi-compact-tools
 ```
 
-For local development:
+Run `/reload` in Pi (or restart it). Requires Pi 1.10.0+.
 
-```bash
-pi -e ./src/index.ts
-```
+## Quick start
 
-## Behavior
+No configuration is needed. Run a multi-line `bash`, `write`, or `codemode` call, and press `Ctrl+O` whenever you want to see the full call.
 
-- **Shortened:** `bash`, `write` and `codemode` calls. Long lines count as the number of rows they wrap to. For `write`, the path and the blank line below it count too.
-- **Left alone:** every other tool, so `edit` diffs stay in full. Tool output is not changed either.
-- **Expanding:** `Ctrl+O`, or whichever key you have set for expanding tools, shows the full calls.
-- **Other extensions:** it works on top of extensions that replace these tools.
-- **HTML exports:** `codemode` calls are shortened in `/export` and `/share` too, where they cannot be expanded. Pi already cuts them there, to 10 lines. `bash` and `write` calls stay complete.
+## Configuration
 
-## Settings
-
-In Pi's `settings.json`:
+In `~/.pi/agent/settings.json` (or `<project>/.pi/settings.json` in a trusted project):
 
 ```json
-"pi-compact-tools": { "lines": 3 }
+{
+  "pi-compact-tools": {
+    "lines": 3
+  }
+}
 ```
 
-`lines` is how many lines of a collapsed call to show: a whole number of 1 or more, 3 by default. An invalid value is ignored with a warning. Run `/reload` after changing it.
+- `lines`: How many lines of a collapsed call to show. Must be a whole number of 1 or more (`3` by default). An invalid value is ignored with a warning. Run `/reload` after changing it.
 
-## Development
+## Limitations
 
-```bash
-npm install --ignore-scripts --workspaces=false
-npm run format:check
-npm run typecheck
-npm run test
-npm run build
-npm pack --dry-run
-```
-
-Pi loads the TypeScript entrypoint directly from `src/index.ts`; no compiled runtime artifact is required.
-
-## License
-
-MIT. See [LICENSE.md](./LICENSE.md).
+- **Little of a written file:** For `write`, the path and the blank line below it count too. With 3 lines, you see only the first line of the file.
+- **Exported sessions:** `codemode` calls are also cut in `/export` and `/share`, where nobody can expand them. Pi cuts them there anyway, but to 10 lines.
